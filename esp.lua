@@ -1,61 +1,42 @@
+local function onCharacterAdded(character)
+    local head = character:WaitForChild("Head", 5)
+    local hrp = character:WaitForChild("HumanoidRootPart", 5)
+    if not head or not hrp then return end
 
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
+    -- create esp if it only exists which is legit GENIUS. (thought i would add it here lol)
+    if head:FindFirstChild("ESP") then return end
 
-local localPlayer = Players.LocalPlayer
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "ESP"
+    billboard.Adornee = head
+    billboard.Size = UDim2.new(0, 100, 0, 50)
+    billboard.StudsOffset = Vector3.new(0, 2.5, 0)
+    billboard.AlwaysOnTop = true
 
-local function createESP(player)
-	if player == localPlayer then return end
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, 0, 1, 0)
+    label.BackgroundTransparency = 1
+    label.TextScaled = true
+    label.Font = Enum.Font.SourceSansBold
+    label.TextColor3 = Color3.fromRGB(255, 255, 0)
+    label.TextStrokeTransparency = 0
+    label.Parent = billboard
 
-	local function onCharacterAdded(character)
-		local head = character:WaitForChild("Head", 5)
-		local hrp = character:WaitForChild("HumanoidRootPart", 5)
-		if not head or not hrp then return end
+    billboard.Parent = head
 
-		local billboard = Instance.new("BillboardGui")
-		billboard.Name = "ESP"
-		billboard.Adornee = head
-		billboard.Size = UDim2.fromScale(4, 1)
-		billboard.StudsOffset = Vector3.new(0, 2.5, 0)
-		billboard.AlwaysOnTop = true
+    local connection
+    connection = RunService.RenderStepped:Connect(function()
+        if not localPlayer.Character
+        or not localPlayer.Character:FindFirstChild("HumanoidRootPart")
+        or not hrp.Parent then
+            if connection then connection:Disconnect() end
+            return
+        end
 
-		local label = Instance.new("TextLabel")
-		label.Size = UDim2.fromScale(12, 12)
-		label.BackgroundTransparency = 1
-		label.TextScaled = true
-		label.Font = Enum.Font.SourceSansBold
-		label.TextColor3 = Color3.new(1, 1, 1)
-		label.TextStrokeTransparency = 0
-		label.Parent = billboard
-
-		billboard.Parent = head
-
-		
-		local connection
-		connection = RunService.RenderStepped:Connect(function()
-			if not localPlayer.Character
-				or not localPlayer.Character:FindFirstChild("HumanoidRootPart")
-				or not hrp.Parent then
-				if connection then connection:Disconnect() end
-				return
-			end
-
-			local distance = (localPlayer.Character.HumanoidRootPart.Position - hrp.Position).Magnitude
-			label.Text = string.format("%s\n%.0f studs", player.Name, distance)
-		end)
-	end
-
-	if player.Character then
-		task.spawn(onCharacterAdded, player.Character)
-	end
-
-	player.CharacterAdded:Connect(onCharacterAdded)
+        local distance = (localPlayer.Character.HumanoidRootPart.Position - hrp.Position).Magnitude
+        label.Text = string.format("%s\n%.0f studs", player.Name, distance)
+    end)
 end
 
--- existing players
-for _, player in ipairs(Players:GetPlayers()) do
-	createESP(player)
-end
 
--- new players which is genius
-Players.PlayerAdded:Connect(createESP)
+--made by greedy (imsogre3dy)
